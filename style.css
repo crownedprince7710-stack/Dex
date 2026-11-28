@@ -1009,3 +1009,411 @@ body.light-mode .taskbar-search {
     font-size: 10px;
   }
 }
+
+
+/* =========================================================
+   PROJECT DEX — VISUAL ENHANCEMENT PACK
+   Append to the END of style.css
+========================================================= */
+
+:root {
+  --dex-glass: rgba(20, 25, 42, 0.88);
+  --dex-glass-light: rgba(255, 255, 255, 0.88);
+  --dex-border: rgba(255, 255, 255, 0.12);
+  --dex-shadow: 0 22px 65px rgba(0, 0, 0, 0.35);
+  --dex-radius: 16px;
+}
+
+/* ---------- DESKTOP ---------- */
+
+#desktop {
+  isolation: isolate;
+  min-height: 100vh;
+  overflow: hidden;
+}
+
+#desktop-wallpaper {
+  background-position: center;
+  background-size: cover;
+  transition: background-image 0.3s ease;
+}
+
+#desktop-icons {
+  gap: 12px;
+  padding: 22px;
+}
+
+#desktop-icons button {
+  transition:
+    background 0.2s ease,
+    transform 0.2s ease;
+}
+
+#desktop-icons button:hover {
+  background: rgba(255, 255, 255, 0.12);
+  transform: translateY(-2px);
+}
+
+#desktop-icons button:active {
+  transform: scale(0.96);
+}
+
+/* ---------- WINDOWS ---------- */
+
+.dex-window {
+  overflow: hidden;
+  border: 1px solid var(--dex-border);
+  border-radius: var(--dex-radius);
+  box-shadow: var(--dex-shadow);
+  backdrop-filter: blur(24px);
+  -webkit-backdrop-filter: blur(24px);
+  transition:
+    box-shadow 0.18s ease,
+    border-color 0.18s ease;
+}
+
+.dex-window.active {
+  border-color: rgba(255, 255, 255, 0.24);
+  box-shadow:
+    0 25px 80px rgba(0, 0, 0, 0.42),
+    0 0 0 1px rgba(255, 255, 255, 0.04);
+}
+
+.window-titlebar {
+  min-height: 42px;
+  user-select: none;
+  cursor: grab;
+  touch-action: none;
+}
+
+.window-titlebar:active {
+  cursor: grabbing;
+}
+
+.window-title {
+  min-width: 0;
+}
+
+.window-title span:last-child {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.window-controls button {
+  width: 38px;
+  min-height: 32px;
+  border: 0;
+  border-radius: 7px;
+  transition: background 0.16s ease;
+}
+
+.window-controls button:hover {
+  background: rgba(255, 255, 255, 0.14);
+}
+
+.window-controls .close:hover {
+  background: #e5484d;
+  color: white;
+}
+
+.window-body {
+  min-width: 0;
+  min-height: 0;
+  overflow: auto;
+  overscroll-behavior: contain;
+}
+
+.dex-window.maximized {
+  border-radius: 0;
+}
+
+/* ---------- TASKBAR ---------- */
+
+.taskbar {
+  z-index: 1000;
+  backdrop-filter: blur(25px);
+  -webkit-backdrop-filter: blur(25px);
+  border-top: 1px solid rgba(255, 255, 255, 0.13);
+}
+
+#taskbar-apps {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  min-width: 0;
+  overflow-x: auto;
+  scrollbar-width: none;
+}
+
+#taskbar-apps::-webkit-scrollbar {
+  display: none;
+}
+
+.taskbar-app {
+  min-width: 40px;
+  min-height: 40px;
+  border-radius: 11px;
+  transition:
+    transform 0.18s ease,
+    background 0.18s ease;
+}
+
+.taskbar-app:hover {
+  transform: translateY(-3px);
+  background: rgba(255, 255, 255, 0.15);
+}
+
+.taskbar-app.active {
+  box-shadow: inset 0 -3px var(--accent);
+}
+
+/* ---------- START MENU ---------- */
+
+.start-menu {
+  z-index: 1200;
+  border: 1px solid var(--dex-border);
+  border-radius: 20px;
+  box-shadow: var(--dex-shadow);
+  backdrop-filter: blur(28px);
+  -webkit-backdrop-filter: blur(28px);
+}
+
+.start-app-grid button,
+.app-card {
+  transition:
+    background 0.18s ease,
+    transform 0.18s ease,
+    border-color 0.18s ease;
+}
+
+.start-app-grid button:hover,
+.app-card:hover {
+  transform: translateY(-3px);
+  border-color: var(--accent);
+}
+
+/* ---------- INPUTS ---------- */
+
+.dex-input,
+.dex-textarea,
+.code-editor {
+  max-width: 100%;
+  border: 1px solid var(--dex-border);
+  border-radius: 10px;
+  outline: none;
+  transition:
+    border-color 0.18s ease,
+    box-shadow 0.18s ease;
+}
+
+.dex-input:focus,
+.dex-textarea:focus,
+.code-editor:focus {
+  border-color: var(--accent);
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--accent), transparent 82%);
+}
+
+.dex-button {
+  cursor: pointer;
+  transition:
+    transform 0.16s ease,
+    filter 0.16s ease;
+}
+
+.dex-button:hover {
+  filter: brightness(1.12);
+}
+
+.dex-button:active {
+  transform: scale(0.97);
+}
+
+/* ---------- FILE MANAGER ---------- */
+
+.file-list {
+  overflow-y: auto;
+}
+
+.file-item {
+  min-width: 0;
+  gap: 10px;
+  border-bottom: 1px solid var(--dex-border);
+  transition: background 0.16s ease;
+}
+
+.file-item:hover {
+  background: rgba(255, 255, 255, 0.045);
+}
+
+/* ---------- CODE STUDIO ---------- */
+
+.code-editor {
+  display: block;
+  width: 100%;
+  min-height: 280px;
+  resize: vertical;
+  tab-size: 2;
+  font-family: "Cascadia Code", "Consolas", monospace;
+  line-height: 1.6;
+}
+
+/* ---------- BROWSER ---------- */
+
+.browser-bar {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.browser-bar .dex-input {
+  flex: 1;
+  min-width: 0;
+}
+
+.browser-frame {
+  display: block;
+  width: 100%;
+  min-height: 320px;
+  border: 0;
+  border-radius: 10px;
+  background: white;
+}
+
+/* ---------- TOASTS ---------- */
+
+#toast-container {
+  z-index: 2000;
+  pointer-events: none;
+}
+
+.toast {
+  border: 1px solid var(--dex-border);
+  border-radius: 12px;
+  box-shadow: 0 12px 35px rgba(0, 0, 0, 0.25);
+  backdrop-filter: blur(18px);
+  animation: dex-toast-in 0.22s ease both;
+}
+
+@keyframes dex-toast-in {
+  from {
+    opacity: 0;
+    transform: translateY(10px);
+  }
+
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+/* ---------- LIGHT MODE ---------- */
+
+body.light-mode .dex-window,
+body.light-mode .start-menu {
+  border-color: rgba(0, 0, 0, 0.12);
+  box-shadow: 0 20px 60px rgba(0, 0, 0, 0.16);
+}
+
+body.light-mode .window-controls button:hover {
+  background: rgba(0, 0, 0, 0.08);
+}
+
+body.light-mode .file-item:hover,
+body.light-mode .app-card:hover {
+  background: rgba(0, 0, 0, 0.045);
+}
+
+/* ---------- TV / LARGE SCREEN ---------- */
+
+@media (min-width: 1200px) {
+  .dex-window {
+    font-size: 15px;
+  }
+
+  .window-titlebar {
+    min-height: 46px;
+  }
+
+  .taskbar-app {
+    min-width: 46px;
+    min-height: 46px;
+  }
+
+  .dex-button {
+    min-height: 38px;
+    padding-left: 15px;
+    padding-right: 15px;
+  }
+
+  .app-card {
+    min-height: 120px;
+  }
+}
+
+/* ---------- MOBILE LANDSCAPE ---------- */
+
+@media (max-width: 900px) {
+  .dex-window {
+    max-width: calc(100vw - 12px);
+    max-height: calc(100dvh - 75px);
+  }
+
+  .window-body {
+    overflow: auto;
+  }
+
+  .window-controls button {
+    width: 34px;
+  }
+
+  .taskbar {
+    padding-left: 6px;
+    padding-right: 6px;
+  }
+}
+
+@media (max-width: 600px) {
+  .dex-window {
+    left: 6px !important;
+    top: 6px !important;
+    width: calc(100vw - 12px) !important;
+    height: calc(100dvh - 68px) !important;
+    max-width: none;
+    max-height: none;
+    border-radius: 13px;
+  }
+
+  .dex-window.maximized {
+    width: 100vw !important;
+    height: calc(100dvh - 60px) !important;
+    left: 0 !important;
+    top: 0 !important;
+  }
+
+  .browser-frame {
+    min-height: 240px;
+  }
+
+  #desktop-icons {
+    padding: 10px;
+    gap: 7px;
+  }
+
+  .file-item {
+    flex-wrap: wrap;
+  }
+}
+
+/* ---------- ACCESSIBILITY ---------- */
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}
+
