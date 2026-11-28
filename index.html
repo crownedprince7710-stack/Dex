@@ -1,0 +1,148 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#10131d">
+  <meta name="description" content="PROJECT DEX — Your personal browser desktop workspace.">
+  <title>PROJECT DEX</title>
+
+  <link rel="manifest" href="manifest.json">
+  <link rel="stylesheet" href="style.css">
+</head>
+
+<body>
+  <div id="boot-screen" class="boot-screen">
+    <div class="boot-content">
+      <div class="boot-logo">D<span>EX</span></div>
+      <p>Preparing your workspace</p>
+      <div class="boot-loader"><span></span></div>
+    </div>
+  </div>
+
+  <main id="desktop" class="desktop">
+    <div id="desktop-wallpaper" class="desktop-wallpaper"></div>
+
+    <header class="topbar">
+      <div class="topbar-left">
+        <span class="brand-mark">D</span>
+        <span class="brand-name">PROJECT DEX</span>
+      </div>
+
+      <div class="topbar-center">
+        <span id="workspace-label">Personal Workspace</span>
+      </div>
+
+      <div class="topbar-right">
+        <span id="network-status">● Local</span>
+        <span id="top-clock">00:00</span>
+      </div>
+    </header>
+
+    <section id="desktop-icons" class="desktop-icons">
+      <button class="desktop-icon" data-open="files">
+        <span class="desktop-icon-symbol">📁</span>
+        <span>Files</span>
+      </button>
+
+      <button class="desktop-icon" data-open="browser">
+        <span class="desktop-icon-symbol">🌐</span>
+        <span>Browser</span>
+      </button>
+
+      <button class="desktop-icon" data-open="editor">
+        <span class="desktop-icon-symbol">⌨️</span>
+        <span>Code Studio</span>
+      </button>
+
+      <button class="desktop-icon" data-open="settings">
+        <span class="desktop-icon-symbol">⚙️</span>
+        <span>Settings</span>
+      </button>
+
+      <button class="desktop-icon" data-open="apps">
+        <span class="desktop-icon-symbol">▦</span>
+        <span>Web Apps</span>
+      </button>
+    </section>
+
+    <section id="window-layer" class="window-layer"></section>
+
+    <section id="start-menu" class="start-menu hidden">
+      <div class="start-search">
+        <span>⌕</span>
+        <input id="start-search-input" type="search"
+          placeholder="Search apps and tools...">
+      </div>
+
+      <h3>Pinned applications</h3>
+
+      <div class="start-app-grid">
+        <button data-open="browser"><span>🌐</span>Browser</button>
+        <button data-open="files"><span>📁</span>Files</button>
+        <button data-open="editor"><span>⌨️</span>Code Studio</button>
+        <button data-open="settings"><span>⚙️</span>Settings</button>
+        <button data-open="apps"><span>▦</span>Web Apps</button>
+        <button data-open="about"><span>ⓘ</span>About DEX</button>
+      </div>
+
+      <div class="start-footer">
+        <div>
+          <strong>PROJECT DEX</strong>
+          <small>Your personal workspace</small>
+        </div>
+        <button id="restart-button" title="Restart workspace">↻</button>
+      </div>
+    </section>
+
+    <section id="quick-panel" class="quick-panel hidden">
+      <h3>Quick settings</h3>
+      <div class="quick-grid">
+        <button id="quick-theme">◐ Appearance</button>
+        <button id="quick-settings">⚙ Settings</button>
+      </div>
+      <p>PROJECT DEX runs locally in your browser.</p>
+    </section>
+
+    <footer class="taskbar">
+      <div class="taskbar-left">
+        <button id="start-button" class="taskbar-button start-button"
+          title="Start menu">▦</button>
+        <button id="taskbar-search" class="taskbar-search">
+          <span>⌕</span> Search
+        </button>
+      </div>
+
+      <div id="taskbar-apps" class="taskbar-apps"></div>
+
+      <div class="taskbar-right">
+        <button id="quick-panel-button" class="taskbar-button"
+          title="Quick settings">⌃</button>
+        <button id="taskbar-clock" class="taskbar-clock">
+          <span id="taskbar-time">00:00</span>
+          <small id="taskbar-date">01/01/2026</small>
+        </button>
+      </div>
+    </footer>
+
+    <div id="context-menu" class="context-menu hidden">
+      <button data-context="refresh">↻ Refresh desktop</button>
+      <button data-context="settings">⚙ Personalize</button>
+      <button data-context="new-note">＋ New note</button>
+    </div>
+
+    <div id="toast-container" class="toast-container"></div>
+  </main>
+
+  <script src="app.js"></script>
+
+  <script>
+    if ("serviceWorker" in navigator && location.protocol !== "file:") {
+      window.addEventListener("load", () => {
+        navigator.serviceWorker.register("./sw.js").catch(() => {});
+      });
+    }
+  </script>
+</body>
+</html>
