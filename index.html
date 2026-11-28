@@ -149,14 +149,27 @@
     <div id="toast-container" class="toast-container"></div>
   </main>
 
-  <script src="app.js"></script>
+  
 
-  <script>
-    if ("serviceWorker" in navigator && location.protocol !== "file:") {
-      window.addEventListener("load", () => {
-        navigator.serviceWorker.register("./sw.js").catch(() => {});
-      });
-    }
-  </script>
+  <script src="./app.js"></script>
+
+<script>
+  // Register offline support
+  if ("serviceWorker" in navigator &&
+      (location.protocol === "https:" ||
+       location.hostname === "localhost")) {
+
+    window.addEventListener("load", async () => {
+      try {
+        await navigator.serviceWorker.register("./sw.js", {
+          scope: "./"
+        });
+        console.log("DEX offline support ready");
+      } catch (error) {
+        console.warn("Offline support unavailable:", error);
+      }
+    });
+  }
+</script>
 </body>
 </html>
