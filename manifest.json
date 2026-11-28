@@ -1,0 +1,17 @@
+
+{
+  "id": "./",
+  "name": "PROJECT DEX",
+  "short_name": "DEX",
+  "description": "Your personal browser desktop workspace",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "landscape",
+  "background_color": "#10131d",
+  "theme_color": "#10131d",
+  "categories": [
+    "productivity",
+    "utilities"
+  ]
+}
