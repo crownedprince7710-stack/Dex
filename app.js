@@ -1542,3 +1542,477 @@ async function initializeDEX() {
 ========================================================= */
 
 document.addEventListener("DOMContentLoaded", initializeDEX);
+
+
+/* =========================================================
+   PROJECT DEX — ENHANCEMENT PACK
+   Add this block at the VERY END of app.js.
+   Adds: resizable windows, snap layouts, video wallpaper,
+   keyboard window controls and improved desktop behaviour.
+========================================================= */
+
+(() => {
+  "use strict";
+
+  /* ---------- SAFE STYLE INJECTION ---------- */
+
+  const enhancementStyle = document.createElement("style");
+
+  enhancementStyle.textContent = `
+    .dex-window {
+      min-width: 280px;
+      min-height: 180px;
+    }
+
+    .dex-resize-handle {
+      position: absolute;
+      z-index: 50;
+      touch-action: none;
+    }
+
+    .dex-resize-n,
+    .dex-resize-s {
+      left: 8px;
+      right: 8px;
+      height: 7px;
+      cursor: ns-resize;
+    }
+
+    .dex-resize-n { top: -3px; }
+    .dex-resize-s { bottom: -3px; }
+
+    .dex-resize-e,
+    .dex-resize-w {
+      top: 8px;
+      bottom: 8px;
+      width: 7px;
+      cursor: ew-resize;
+    }
+
+    .dex-resize-e { right: -3px; }
+    .dex-resize-w { left: -3px; }
+
+    .dex-resize-ne,
+    .dex-resize-nw,
+    .dex-resize-se,
+    .dex-resize-sw {
+      width: 13px;
+      height: 13px;
+    }
+
+    .dex-resize-ne {
+      top: -4px;
+      right: -4px;
+      cursor: nesw-resize;
+    }
+
+    .dex-resize-nw {
+      top: -4px;
+      left: -4px;
+      cursor: nwse-resize;
+    }
+
+    .dex-resize-se {
+      bottom: -4px;
+      right: -4px;
+      cursor: nwse-resize;
+    }
+
+    .dex-resize-sw {
+      bottom: -4px;
+      left: -4px;
+      cursor: nesw-resize;
+    }
+
+    .dex-video-wallpaper {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      pointer-events: none;
+      z-index: -1;
+    }
+
+    #desktop-wallpaper {
+      overflow: hidden;
+    }
+
+    .dex-window.dex-snapped {
+      border-radius: 12px;
+    }
+
+    @media (max-width: 700px) {
+      .dex-window {
+        min-width: 260px;
+      }
+    }
+  `;
+
+  document.head.appendChild(enhancementStyle);
+
+
+  /* ---------- RESIZABLE WINDOWS ---------- */
+
+  const originalBindWindowEvents = bindWindowEvents;
+
+  bindWindowEvents = function(record) {
+    originalBindWindowEvents(record);
+
+    const el = record.element;
+
+    const directions = [
+      "n", "s", "e", "w",
+      "ne", "nw", "se", "sw"
+    ];
+
+    directions.forEach(direction => {
+      const handle = document.createElement("div");
+
+      handle.className =
+        "dex-resize-handle dex-resize-" + direction;
+
+      handle.dataset.resize = direction;
+
+      el.appendChild(handle);
+
+      handle.addEventListener("pointerdown", event => {
+        if (record.maximized) return;
+
+        event.preventDefault();
+        event.stopPropagation();
+
+        focusWindow(record.id);
+
+        const startX = event.clientX;
+        const startY = event.clientY;
+        const rect = el.getBoundingClientRect();
+
+        const start = {
+          left: rect.left,
+          top: rect.top,
+          width: rect.width,
+          height: rect.height
+        };
+
+        const move = e => {
+          const dx = e.clientX - startX;
+          const dy = e.clientY - startY;
+
+          let left = start.left;
+          let top = start.top;
+          let width = start.width;
+          let height = start.height;
+
+          if (direction.includes("e")) width += dx;
+          if (direction.includes("s")) height += dy;
+
+          if (direction.includes("w")) {
+            width -= dx;
+            left += dx;
+          }
+
+          if (direction.includes("n")) {
+            height -= dy;
+            top += dy;
+          }
+
+          const minWidth = 280;
+          const minHeight = 180;
+
+          if (width < minWidth) {
+            if (direction.includes("w")) {
+              left -= minWidth - width;
+            }
+            width = minWidth;
+          }
+
+          if (height < minHeight) {
+            if (direction.includes("n")) {
+              top -= minHeight - height;
+            }
+            height = minHeight;
+          }
+
+          width = Math.min(width, window.innerWidth);
+          height = Math.min(height, window.innerHeight);
+
+          left = Math.max(
+            0,
+            Math.min(left, window.innerWidth - 80)
+          );
+
+          top = Math.max(
+            0,
+            Math.min(top, window.innerHeight - 80)
+          );
+
+          Object.assign(el.style, {
+            left: left + "px",
+            top: top + "px",
+            width: width + "px",
+            height: height + "px"
+          });
+        };
+
+        const stop = () => {
+          document.removeEventListener("pointermove", move);
+          document.removeEventListener("pointerup", stop);
+          document.removeEventListener("pointercancel", stop);
+        };
+
+        document.addEventListener("pointermove", move);
+        document.addEventListener("pointerup", stop);
+        document.addEventListener("pointercancel", stop);
+      });
+    });
+
+    /* Snap window when dragged to screen edges */
+
+    const titlebar = el.querySelector(".window-titlebar");
+
+    titlebar.addEventListener("pointerup", event => {
+      if (record.maximized) return;
+
+      const x = event.clientX;
+      const y = event.clientY;
+      const edge = 12;
+
+      if (y <= edge) {
+        record.previousGeometry = {
+          left: el.style.left,
+          top: el.style.top,
+          width: el.style.width,
+          height: el.style.height
+        };
+
+        el.classList.add("maximized");
+        record.maximized = true;
+        return;
+      }
+
+      el.classList.remove("dex-snapped");
+
+      if (x <= edge) {
+        snapWindow(record, "left");
+      } else if (x >= window.innerWidth - edge) {
+        snapWindow(record, "right");
+      }
+    });
+  };
+
+
+  function snapWindow(record, side) {
+    const el = record.element;
+
+    record.maximized = false;
+    el.classList.remove("maximized");
+    el.classList.add("dex-snapped");
+
+    const half = window.innerWidth / 2;
+
+    Object.assign(el.style, {
+      left: side === "left" ? "0px" : half + "px",
+      top: "0px",
+      width: half + "px",
+      height: window.innerHeight + "px"
+    });
+
+    focusWindow(record.id);
+  }
+
+
+  /* ---------- VIDEO WALLPAPER ---------- */
+
+  const originalSettingsHTML = settingsHTML;
+  const originalBindSettingsEvents = bindSettingsEvents;
+  const originalApplySettings = applySettings;
+
+  settingsHTML = function() {
+    return originalSettingsHTML() + `
+      <div class="setting-row">
+        <div>
+          <strong>Video wallpaper</strong>
+          <small>Use a video from your device as your desktop background.</small>
+        </div>
+
+        <button class="dex-button" id="dex-video-wallpaper-button">
+          Choose video
+        </button>
+      </div>
+
+      <div class="setting-row">
+        <div>
+          <strong>Remove video wallpaper</strong>
+          <small>Return to your image wallpaper or default background.</small>
+        </div>
+
+        <button class="dex-button" id="dex-remove-video">
+          Remove video
+        </button>
+      </div>
+
+      <input
+        type="file"
+        id="dex-video-input"
+        accept="video/*"
+        hidden
+      />
+    `;
+  };
+
+
+  applySettings = function() {
+    originalApplySettings();
+
+    const desktop = document.querySelector("#desktop-wallpaper");
+    if (!desktop) return;
+
+    let video = desktop.querySelector(".dex-video-wallpaper");
+
+    if (DEX.settings.wallpaperVideo) {
+      if (!video) {
+        video = document.createElement("video");
+        video.className = "dex-video-wallpaper";
+        video.autoplay = true;
+        video.loop = true;
+        video.muted = true;
+        video.playsInline = true;
+        desktop.prepend(video);
+      }
+
+      if (video.src !== DEX.settings.wallpaperVideo) {
+        video.src = DEX.settings.wallpaperVideo;
+      }
+
+      desktop.style.backgroundImage = "none";
+
+      video.play().catch(() => {});
+    } else {
+      video?.remove();
+    }
+  };
+
+
+  bindSettingsEvents = function(body) {
+    originalBindSettingsEvents(body);
+
+    const choose = body.querySelector("#dex-video-wallpaper-button");
+    const input = body.querySelector("#dex-video-input");
+    const remove = body.querySelector("#dex-remove-video");
+
+    if (!choose || !input || !remove) return;
+
+    choose.addEventListener("click", () => input.click());
+
+    input.addEventListener("change", async event => {
+      const file = event.target.files?.[0];
+      if (!file) return;
+
+      if (!file.type.startsWith("video/")) {
+        notify("Please choose a video file.");
+        return;
+      }
+
+      /* Large videos can exceed browser storage limits. */
+
+      if (file.size > 15 * 1024 * 1024) {
+        notify("Choose a video smaller than 15 MB.");
+        return;
+      }
+
+      const reader = new FileReader();
+
+      reader.onload = async () => {
+        DEX.settings.wallpaperVideo = reader.result;
+
+        applySettings();
+        await saveSettings();
+
+        notify("Video wallpaper saved.");
+      };
+
+      reader.onerror = () => {
+        notify("Could not read this video.");
+      };
+
+      reader.readAsDataURL(file);
+    });
+
+    remove.addEventListener("click", async () => {
+      DEX.settings.wallpaperVideo = "";
+
+      applySettings();
+      await saveSettings();
+
+      notify("Video wallpaper removed.");
+    });
+  };
+
+
+  /* ---------- KEYBOARD WINDOW CONTROLS ---------- */
+
+  document.addEventListener("keydown", event => {
+    if (event.defaultPrevented) return;
+
+    const key = event.key.toLowerCase();
+    const active = DEX.windows.get(DEX.activeWindow);
+
+    /* Alt + F4: close active window */
+
+    if (event.altKey && key === "f4" && active) {
+      event.preventDefault();
+      closeWindow(active.id);
+      return;
+    }
+
+    /* Windows key + Left / Right: snap active window */
+
+    if ((event.metaKey || event.key === "OS") && active) {
+      if (key === "arrowleft") {
+        event.preventDefault();
+        snapWindow(active, "left");
+      }
+
+      if (key === "arrowright") {
+        event.preventDefault();
+        snapWindow(active, "right");
+      }
+
+      if (key === "arrowup") {
+        event.preventDefault();
+        toggleMaximize(active.id);
+      }
+    }
+
+    /* Escape exits a maximized window */
+
+    if (key === "escape" && active?.maximized) {
+      toggleMaximize(active.id);
+    }
+  });
+
+
+  /* ---------- CLEANUP AND SAFETY ---------- */
+
+  window.addEventListener("resize", () => {
+    for (const record of DEX.windows.values()) {
+      if (record.maximized) continue;
+
+      const rect = record.element.getBoundingClientRect();
+
+      if (rect.left > window.innerWidth - 80) {
+        record.element.style.left =
+          Math.max(0, window.innerWidth - rect.width) + "px";
+      }
+
+      if (rect.top > window.innerHeight - 80) {
+        record.element.style.top =
+          Math.max(0, window.innerHeight - rect.height) + "px";
+      }
+    }
+  });
+
+  console.info("PROJECT DEX enhancement pack loaded.");
+})();
+
